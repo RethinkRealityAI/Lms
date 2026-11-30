@@ -56,6 +56,8 @@ export interface ReferralLearnerRow {
   full_name: string | null;
   email: string | null;
   profession: string | null;
+  /** users.affiliation — optional at signup since migration 077. */
+  organization: string | null;
   campaign: string | null;
   joined_at: string;
   modules_completed: number;
@@ -161,6 +163,7 @@ export function referralLearnersCsv(rows: ReferralLearnerRow[]): string {
     'Name',
     'Email',
     'Profession',
+    'Organization',
     'Link tag',
     'Signed up',
     'Modules completed',
@@ -175,6 +178,7 @@ export function referralLearnersCsv(rows: ReferralLearnerRow[]): string {
       r.full_name,
       r.email,
       r.profession,
+      r.organization,
       r.campaign,
       r.joined_at ? r.joined_at.slice(0, 10) : '',
       r.modules_completed,

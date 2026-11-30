@@ -70,6 +70,7 @@ describe('referralLearnersCsv', () => {
     full_name: 'Doe, Jane',
     email: 'jane@example.com',
     profession: 'Nurse',
+    organization: 'NorWest CHC',
     campaign: null,
     joined_at: '2026-10-20T12:00:00Z',
     modules_completed: 13,
@@ -82,8 +83,8 @@ describe('referralLearnersCsv', () => {
 
   it('writes a header and one quoted, dated row per learner', () => {
     const [header, line] = referralLearnersCsv([row]).split('\r\n');
-    expect(header.startsWith('Name,Email,Profession')).toBe(true);
-    expect(line).toBe('"Doe, Jane",jane@example.com,Nurse,,2026-10-20,13,13,2026-11-09,SCAGO-2026-00999,Emailed,2026-11-09');
+    expect(header.startsWith('Name,Email,Profession,Organization')).toBe(true);
+    expect(line).toBe('"Doe, Jane",jane@example.com,Nurse,NorWest CHC,,2026-10-20,13,13,2026-11-09,SCAGO-2026-00999,Emailed,2026-11-09');
   });
 
   it('neutralises spreadsheet formulas in learner-controlled fields', () => {

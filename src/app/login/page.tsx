@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { PublicNav } from '@/components/public-nav';
 import { toast } from 'sonner';
 import { z } from 'zod';
-import { BookOpen, Loader2, Mail, Lock, User, CheckCircle2, Globe, MailCheck, ArrowRight, Award, Clock, BookOpenCheck, Stethoscope } from 'lucide-react';
+import { BookOpen, Loader2, Mail, Lock, User, CheckCircle2, Globe, MailCheck, ArrowRight, Award, Clock, BookOpenCheck, Stethoscope, Building2 } from 'lucide-react';
 import { isAdminRole, normalizeRole } from '@/lib/auth/roles';
 import { resolveInstitutionSlug, withInstitutionPath } from '@/lib/tenant/path';
 import { getInstitutionBranding, type InstitutionBranding } from '@/lib/tenant/branding';
@@ -45,6 +45,7 @@ const signUpSchema = z.object({
     .regex(/[0-9]/, 'Must contain at least one number'),
   profession: z.string().min(1, 'Please tell us what you do'),
   professionOther: z.string().optional(),
+  organization: z.string().max(120, 'Please keep this under 120 characters').optional(),
 }).refine(
   (data) => resolveProfession(data.profession, data.professionOther) !== null,
   { message: 'Please enter your profession', path: ['professionOther'] },
@@ -85,6 +86,7 @@ function LoginContent() {
     fullName: '',
     profession: '',
     professionOther: '',
+    organization: '',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const router = useRouter();
@@ -408,6 +410,10 @@ function LoginContent() {
             full_name: formData.fullName.trim(),
             institution_slug: currentSlug,
             profession,
+            // Optional (migration 077) — stored in users.affiliation.
+            ...(formData.organization.trim()
+              ? { organization: formData.organization.trim() }
+              : {}),
             ...(referralCode ? { referral_code: referralCode } : {}),
             ...(referralCode && referralSource.category
               ? { referral_source: referralSource.category }
@@ -920,6 +926,25 @@ function LoginContent() {
                 )}
 
                 <div className="space-y-1.5">
+                  <Label htmlFor="signup-organization" className="text-xs font-black uppercase tracking-widest text-slate-400">
+                    Organization <span className="normal-case tracking-normal font-medium text-slate-400">(optional)</span>
+                  </Label>
+                  <div className="relative group">
+                    <Building2 className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-[#DC2626] transition-colors" />
+                    <Input
+                      id="signup-organization"
+                      value={formData.organization}
+                      maxLength={120}
+                      autoComplete="organization"
+                      onChange={(e) => setFormData({ ...formData, organization: e.target.value })}
+                      className={`pl-11 h-11 bg-white border-slate-200 rounded-xl font-medium focus:ring-red-100 focus:border-[#DC2626] ${errors.organization ? 'border-red-500' : ''}`}
+                      placeholder="e.g. your hospital, clinic or health centre"
+                    />
+                  </div>
+                  {errors.organization && <p className="text-xs text-red-500 mt-1 font-bold">{errors.organization}</p>}
+                </div>
+
+                <div className="space-y-1.5">
                   <Label htmlFor="signup-email" className="text-xs font-black uppercase tracking-widest text-slate-400">Email Address</Label>
                   <div className="relative group">
                     <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-[#DC2626]" />
@@ -993,8 +1018,9 @@ function LoginContent() {
                 {referralPartner && (
                   <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs leading-relaxed text-slate-600">
                     You&apos;re signing up through <span className="font-bold text-slate-800">{referralPartner}</span>.
-                    When you complete the full program, we&apos;ll share your name, email and completion
-                    details with {referralPartner} so they can thank you, for example with a gift card.
+                    By creating your account, you agree that we share your name, email, profession,
+                    organization and progress in the program with {referralPartner}, including when you
+                    complete it (for example, so they can thank you with a gift card).
                   </p>
                 )}
 
@@ -1076,6 +1102,7 @@ function LoginContent() {
                   fullName: '',
                   profession: '',
                   professionOther: '',
+                  organization: '',
                 });
               }}
               className="w-full h-12 rounded-xl font-bold text-md shadow-xl shadow-blue-100 transition-all hover:scale-[1.02] active:scale-[0.98] gap-2"

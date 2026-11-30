@@ -979,11 +979,12 @@ function LearnersDialog({
           ) : rows.length === 0 ? (
             <p className="p-4 text-sm text-slate-500">No one has signed up through this link yet.</p>
           ) : (
-            <table className="w-full min-w-[720px] text-left text-sm">
+            <table className="w-full min-w-[840px] text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                 <tr>
                   <th className="px-3 py-2 font-semibold">Learner</th>
                   <th className="px-3 py-2 font-semibold">Profession</th>
+                  <th className="px-3 py-2 font-semibold">Organization</th>
                   <th className="px-3 py-2 font-semibold">Tag</th>
                   <th className="px-3 py-2 font-semibold">Signed up</th>
                   <th className="px-3 py-2 font-semibold">Modules</th>
@@ -999,6 +1000,7 @@ function LearnersDialog({
                       <p className="text-xs text-slate-500">{r.email}</p>
                     </td>
                     <td className="px-3 py-2 text-slate-700">{r.profession || '—'}</td>
+                    <td className="px-3 py-2 text-slate-700">{r.organization || '—'}</td>
                     <td className="px-3 py-2 font-mono text-xs text-slate-600">{r.campaign || '—'}</td>
                     <td className="px-3 py-2 tabular-nums text-slate-700">{shortDate(r.joined_at)}</td>
                     <td className="px-3 py-2 tabular-nums text-slate-700">
